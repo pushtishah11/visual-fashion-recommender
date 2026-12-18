@@ -1,4 +1,4 @@
-"""Data split, evaluation protocol and baseline recommenders for Assignment 2.
+"""Data split, evaluation protocol and recommender models.
 
 Task: implicit-feedback next-item ranking. Every rating counts as an
 interaction. For each user, the most recent interaction is the test item and
@@ -102,7 +102,7 @@ class Popularity:
 
 
 class ItemJaccard:
-    """Item-to-item collaborative filtering (course: Jaccard similarity).
+    """Item-to-item collaborative filtering (Jaccard similarity).
     score(u, i) = sum over items j in u's history of Jaccard(i, j),
     where Jaccard is computed over the sets of users who interacted."""
     name = "Item-Jaccard"

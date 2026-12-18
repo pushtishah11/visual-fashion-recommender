@@ -16,7 +16,7 @@ from tqdm import tqdm
 OUT = "data/images"
 os.makedirs(OUT, exist_ok=True)
 session = requests.Session()
-session.headers["User-Agent"] = "cse158-course-project/1.0"
+session.headers["User-Agent"] = "visual-fashion-recommender/1.0"
 
 
 def fetch(row):

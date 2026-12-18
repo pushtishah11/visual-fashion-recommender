@@ -1,4 +1,4 @@
-"""Generate the workbook.ipynb skeleton (sections follow the assignment rubric)."""
+"""Generate the workbook.ipynb without outputs."""
 import nbformat as nbf
 
 nb = nbf.v4.new_notebook()
@@ -6,11 +6,10 @@ md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 
 nb.cells = [
     md("# Visually-Aware Fashion Recommendation\n"
-       "CSE 158/258 Assignment 2\n\n"
        "**Question:** does adding what a product *looks like* (CLIP image embeddings) "
        "to collaborative filtering improve clothing recommendations, especially for "
        "items with little purchase history?\n\n"
-       "Sections follow the rubric: (1) predictive task, (2) data & EDA, "
+       "Sections: (1) predictive task, (2) data & EDA, "
        "(3) modeling, (4) evaluation, (5) related work."),
 
     code("import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n"
@@ -126,7 +125,7 @@ nb.cells = [
        "on its own. Models, from simplest to most complex:\n\n"
        "| Model | Idea | Pros | Cons |\n|---|---|---|---|\n"
        "| Popularity | most-interacted items for everyone | trivial, strong on sparse data | not personalised |\n"
-       "| Item-Jaccard | items co-purchased with your history (course: Jaccard similarity) | interpretable, no training | most item pairs never co-occur, so most scores are 0 |\n"
+       "| Item-Jaccard | items co-purchased with your history (Jaccard similarity) | interpretable, no training | most item pairs never co-occur, so most scores are 0 |\n"
        "| BPR-MF | learn user/item latent factors to rank seen > unseen items | personalised, optimises ranking directly | needs interactions; weak for rarely-bought items |\n"
        "| CLIP visual | rank items by how similar they look to what you bought | works for items with no history | ignores what people actually buy together |"),
 
@@ -312,7 +311,7 @@ nb.cells = [
        "standard benchmarks, which is why we started from the 5-core ratings.\n\n"
        "**Collaborative baselines.** Item-to-item collaborative filtering (Linden, Smith & "
        "York, 2003) is the classic approach behind Amazon's 'customers who bought this also "
-       "bought'; our Jaccard model is the course version. BPR (Rendle et al., UAI 2009) "
+       "bought'; our Jaccard model is a simple version of it. BPR (Rendle et al., UAI 2009) "
        "optimises a pairwise ranking loss whose expectation is the AUC, which is why we "
        "report AUC alongside top-k metrics. Dacrema, Cremonesi & Jannach (RecSys 2019) "
        "showed that well-tuned simple baselines, including popularity and item-kNN, are "

@@ -83,5 +83,3 @@ jupyter lab workbook.ipynb
 - Rendle et al., *BPR: Bayesian Personalized Ranking from Implicit Feedback*, UAI 2009
 - Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021
 - Hou et al., *Bridging Language and Items for Retrieval and Recommendation*, 2024
-
-Built for CSE 158 (Web Mining and Recommender Systems) at UC San Diego.

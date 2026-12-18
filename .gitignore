@@ -4,7 +4,7 @@ __pycache__/
 .DS_Store
 data/
 
-# Course submission material, not part of the project
+# Local files
 peer_grading/
 video_url.txt
 workbook.html

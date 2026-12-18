@@ -1,4 +1,4 @@
-"""Build the working dataset for Assignment 2.
+"""Build the working dataset.
 
 Steps
 1. Load the Amazon Reviews 2023 Clothing, Shoes & Jewelry 5-core ratings.
