@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+data/
+
+# Course submission material, not part of the project
+peer_grading/
+video_url.txt
+workbook.html
+Presentation_Script.pdf
+Project_Explained.pdf

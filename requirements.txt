@@ -1,0 +1,11 @@
+numpy
+pandas
+scipy
+matplotlib
+pillow
+requests
+tqdm
+torch
+open_clip_torch
+jupyter
+nbformat
