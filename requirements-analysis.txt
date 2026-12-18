@@ -1,0 +1,7 @@
+-r requirements.txt
+scipy
+matplotlib
+requests
+tqdm
+jupyter
+nbformat

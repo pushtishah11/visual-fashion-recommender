@@ -64,7 +64,7 @@ Increasing the visual weight on the validation set:
 [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/) (McAuley Lab, UCSD), *Clothing, Shoes &
 Jewelry*. The 23.1M-rating 5-core file is sampled down to 449,912 interactions over 19,934 items, and
 19,929 product images are embedded with OpenCLIP ViT-B/32. The data isn't included in this repo; the
-scripts below rebuild it.
+scripts below rebuild it. `app_data/` holds only model vectors, product titles and image links.
 
 ## Code
 
@@ -80,10 +80,20 @@ scripts below rebuild it.
 | [`app.py`](app.py) | The Closet app (Streamlit) |
 | [`make_notebook.py`](make_notebook.py) | Generates `workbook.ipynb` without outputs |
 
-## Run it
+## Run the app
+
+Everything the app needs is in `app_data/`, so there's no dataset to download. The first search
+downloads the CLIP model (about 600 MB). Product photos load from their original Amazon links.
 
 ```bash
 pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Rebuild everything
+
+```bash
+pip install -r requirements-analysis.txt
 mkdir -p data
 curl -L -o data/clothing_5core.csv.gz https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/5core/rating_only/Clothing_Shoes_and_Jewelry.csv.gz
 python prepare_data.py      # streams about 4 GB of metadata
@@ -91,8 +101,7 @@ python download_images.py
 python embed_images.py      # uses the Apple GPU if available, otherwise CPU
 jupyter lab workbook.ipynb   # the analysis
 
-python train_closet.py       # a few minutes on a laptop
-streamlit run app.py         # the demo app
+python train_closet.py       # retrains the app's model, a few minutes on a laptop
 ```
 
 ## Limitations

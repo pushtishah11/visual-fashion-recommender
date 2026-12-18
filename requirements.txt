@@ -1,12 +1,11 @@
+# What the Closet app needs. For the full analysis, use requirements-analysis.txt.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu ; sys_platform == "linux"
+torch==2.15.0 ; sys_platform != "linux"
+torchvision==0.29.2+cpu ; sys_platform == "linux"
+torchvision==0.29.2 ; sys_platform != "linux"
+open_clip_torch==4.2.2
+streamlit==1.68.0
 numpy
 pandas
-scipy
-matplotlib
 pillow
-requests
-tqdm
-torch
-open_clip_torch
-jupyter
-nbformat
-streamlit

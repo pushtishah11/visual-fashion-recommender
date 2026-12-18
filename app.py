@@ -1,8 +1,9 @@
 """Closet: pick a few items you like and get recommendations.
 
-Run `python train_closet.py` once, then `streamlit run app.py`.
+Run with `streamlit run app.py`. The data it needs is in app_data/, built by
+train_closet.py. Product photos are loaded from their original Amazon links.
 """
-import os
+import html
 
 import numpy as np
 import pandas as pd
@@ -18,10 +19,10 @@ COLS = 6
 
 @st.cache_resource
 def load_recommender():
-    z = np.load("data/closet.npz")
-    items = (pd.read_csv("data/items.csv").drop_duplicates("parent_asin")
-             .set_index("parent_asin").reindex(z["item_ids"]))
-    return FoldIn(z["I"], z["b"], z["V"], float(z["scale"])), items
+    z = np.load("app_data/closet.npz")
+    I, b, V = (z[k].astype(np.float32) for k in ("I", "b", "V"))
+    items = pd.read_csv("app_data/items.csv", index_col="parent_asin")
+    return FoldIn(I, b, V, float(z["scale"])), items
 
 
 @st.cache_resource
@@ -36,7 +37,7 @@ def load_clip():
 def embed(text=None, photo=None):
     model, preprocess, tokenizer = load_clip()
     if photo is not None:
-        v = model.encode_image(preprocess(photo.convert("RGB")).unsqueeze(0))
+        v = model.encode_image(preprocess(photo).unsqueeze(0))
     else:
         v = model.encode_text(tokenizer([f"a photo of {text}"]))
     return torch.nn.functional.normalize(v, dim=-1).numpy()[0]
@@ -56,23 +57,18 @@ def grid(indices, items, key):
         for col, i in zip(st.columns(COLS), indices[start:start + COLS]):
             i = int(i)
             row = items.iloc[i]
-            path = f"data/images/{items.index[i]}.jpg"
+            title = str(row.title)
             with col.container(border=True):
-                if os.path.exists(path):
-                    img = Image.open(path)
-                    square = Image.new("RGB", (256, 256), "white")
-                    square.paste(img, ((256 - img.width) // 2, (256 - img.height) // 2))
-                    st.image(square)
-                title = str(row.title)
+                if isinstance(row.image_url, str):
+                    st.markdown(
+                        f'<img src="{html.escape(row.image_url)}" alt="{html.escape(title)}" '
+                        'loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;'
+                        'background:white;border-radius:8px">', unsafe_allow_html=True)
                 st.caption(title if len(title) <= 45 else title[:44] + "…")
                 on = i in st.session_state.liked
                 st.button("Remove" if on else "Add", key=f"{key}-{i}", on_click=toggle,
                           args=(i,), width="stretch")
 
-
-if not os.path.exists("data/closet.npz"):
-    st.error("Run `python train_closet.py` first to create data/closet.npz.")
-    st.stop()
 
 rec, items = load_recommender()
 st.session_state.setdefault("liked", [])
@@ -85,10 +81,17 @@ left, right = st.columns([2, 1])
 query = left.text_input("Describe something", placeholder="red floral summer dress")
 upload = right.file_uploader("Or use a photo", type=["jpg", "jpeg", "png", "webp"])
 
-if upload or query.strip():
+photo = None
+if upload:
+    try:
+        photo = Image.open(upload).convert("RGB")
+    except (OSError, ValueError, Image.DecompressionBombError):
+        st.error("That file couldn't be read as a photo. Try a JPG or PNG.")
+
+if photo or query.strip():
     with st.spinner("Searching…"):
-        v = embed(photo=Image.open(upload)) if upload else embed(text=query.strip())
-    st.subheader("Looks like your photo" if upload else f"Results for “{query.strip()}”")
+        v = embed(photo=photo) if photo else embed(text=query.strip())
+    st.subheader("Looks like your photo" if photo else f"Results for “{query.strip()}”")
     grid(np.argsort(-(rec.V @ v))[:COLS * 2], items, "search")
 elif not liked:
     st.subheader("Popular items to start with")
