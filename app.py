@@ -15,6 +15,8 @@ from closet import FoldIn
 
 st.set_page_config(page_title="Closet", page_icon="👗", layout="wide")
 COLS = 6
+# Left out of the opening screen only; still searchable and recommendable.
+SKIP_AT_START = r"(?i)bikini|brief|panty|panties|underwear|bra\b|thong|boxer|lingerie|satan|funny"
 
 
 @st.cache_resource
@@ -95,7 +97,8 @@ if photo or query.strip():
     grid(np.argsort(-(rec.V @ v))[:COLS * 2], items, "search")
 elif not liked:
     st.subheader("Popular items to start with")
-    grid(np.argsort(-rec.b)[:COLS * 2], items, "popular")
+    skip = items.title.str.contains(SKIP_AT_START).to_numpy()
+    grid(np.argsort(np.where(skip, np.inf, -rec.b))[:COLS * 2], items, "popular")
 
 if liked:
     st.divider()
