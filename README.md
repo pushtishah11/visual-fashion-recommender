@@ -9,6 +9,24 @@ filtering ranks the right item worse than random. Adding more visual weight cost
 
 ![Nearest neighbours in CLIP space](figures/clip_neighbours.png)
 
+## Closet, the demo app
+
+Search by text or photo, add a few things you like, and get recommendations. A slider sets how much
+looks matter compared with what similar shoppers bought.
+
+![Closet app](figures/closet.jpg)
+
+The models are trained on known users, so for a new visitor the app averages the BPR factors of the
+items they pick. On the test set, scoring users only from their items this way nearly matches the
+fully trained model:
+
+| Model | AUC | Recall@10 | NDCG@10 |
+|---|---|---|---|
+| BPR, trained user vectors | 0.725 | 0.0287 | 0.0209 |
+| From picked items only | 0.730 | 0.0285 | 0.0207 |
+
+These users' items also helped train the item factors, so a truly new visitor may do slightly worse.
+
 ## Results
 
 Each user's most recent item is held out and ranked against every item they haven't interacted with
@@ -57,6 +75,9 @@ scripts below rebuild it.
 | [`prepare_data.py`](prepare_data.py) | Filters and samples the ratings, streams the item metadata |
 | [`download_images.py`](download_images.py) | Downloads one product image per item |
 | [`embed_images.py`](embed_images.py) | Computes the CLIP embeddings |
+| [`closet.py`](closet.py) | Recommendations for new users from a few liked items |
+| [`train_closet.py`](train_closet.py) | Trains, tunes and evaluates the new-user model, then saves it |
+| [`app.py`](app.py) | The Closet app (Streamlit) |
 | [`make_notebook.py`](make_notebook.py) | Generates `workbook.ipynb` without outputs |
 
 ## Run it
@@ -68,7 +89,10 @@ curl -L -o data/clothing_5core.csv.gz https://mcauleylab.ucsd.edu/public_dataset
 python prepare_data.py      # streams about 4 GB of metadata
 python download_images.py
 python embed_images.py      # uses the Apple GPU if available, otherwise CPU
-jupyter lab workbook.ipynb
+jupyter lab workbook.ipynb   # the analysis
+
+python train_closet.py       # a few minutes on a laptop
+streamlit run app.py         # the demo app
 ```
 
 ## Limitations
