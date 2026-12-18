@@ -1,0 +1,87 @@
+# Visually-Aware Fashion Recommender
+
+Does knowing what a product *looks like* improve clothing recommendations? This project combines
+collaborative filtering with CLIP image embeddings on Amazon fashion data, and measures where images
+help and where they don't.
+
+**Short answer:** images help most for items with little purchase history, where collaborative
+filtering ranks the right item worse than random. Adding more visual weight costs top-10 accuracy.
+
+![Nearest neighbours in CLIP space](figures/clip_neighbours.png)
+
+## Results
+
+Each user's most recent item is held out and ranked against every item they haven't interacted with
+(about 20,000).
+
+| Model | AUC | Recall@10 | NDCG@10 | AUC, rarely bought items* |
+|---|---|---|---|---|
+| Popularity | 0.664 | 0.0252 | 0.0193 | 0.072 |
+| CLIP similarity only | 0.620 | 0.0052 | 0.0027 | **0.602** |
+| BPR matrix factorization | 0.725 | **0.0287** | **0.0209** | 0.237 |
+| VBPR (BPR + CLIP features) | 0.725 | 0.0246 | 0.0171 | 0.355 |
+| Blend, 10% visual | 0.732 | 0.0277 | 0.0190 | 0.258 |
+| Blend, 50% visual | **0.734** | 0.0134 | 0.0070 | 0.417 |
+
+\* Held-out items with 0–5 training interactions (5,995 test cases). 0.5 is random.
+
+- **BPR is best for top-10 accuracy**, but only modestly beats popularity on data this sparse.
+- **CLIP similarity is the only model above random on rarely bought items.**
+- **VBPR did not beat BPR overall.** It improves rarely bought items but loses some top-10 accuracy.
+
+![AUC by item history](figures/cold_start.png)
+
+### The tradeoff
+
+Increasing the visual weight on the validation set:
+
+![Blend weight tradeoff](figures/tradeoff.png)
+
+### Example recommendations
+
+![Example recommendations](figures/recommendations.png)
+
+## Data
+
+[Amazon Reviews 2023](https://amazon-reviews-2023.github.io/) (McAuley Lab, UCSD), *Clothing, Shoes &
+Jewelry*. The 23.1M-rating 5-core file is sampled down to 449,912 interactions over 19,934 items, and
+19,929 product images are embedded with OpenCLIP ViT-B/32. The data isn't included in this repo; the
+scripts below rebuild it.
+
+## Code
+
+| File | What it does |
+|---|---|
+| [`workbook.ipynb`](workbook.ipynb) | Full analysis with outputs: EDA, tuning, evaluation, related work |
+| [`recsys.py`](recsys.py) | Dataset split, full-ranking evaluation, and all models (BPR and VBPR in PyTorch) |
+| [`prepare_data.py`](prepare_data.py) | Filters and samples the ratings, streams the item metadata |
+| [`download_images.py`](download_images.py) | Downloads one product image per item |
+| [`embed_images.py`](embed_images.py) | Computes the CLIP embeddings |
+| [`make_notebook.py`](make_notebook.py) | Generates `workbook.ipynb` without outputs |
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+mkdir -p data
+curl -L -o data/clothing_5core.csv.gz https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/5core/rating_only/Clothing_Shoes_and_Jewelry.csv.gz
+python prepare_data.py      # streams about 4 GB of metadata
+python download_images.py
+python embed_images.py      # uses the Apple GPU if available, otherwise CPU
+jupyter lab workbook.ipynb
+```
+
+## Limitations
+
+- One random user sample and one training seed, so small metric differences may be noise.
+- Limited to the 20,000 most-rated items, so truly new items are rare.
+- CLIP features are generic and were not fine-tuned on fashion.
+
+## References
+
+- He & McAuley, *VBPR: Visual Bayesian Personalized Ranking from Implicit Feedback*, AAAI 2016
+- Rendle et al., *BPR: Bayesian Personalized Ranking from Implicit Feedback*, UAI 2009
+- Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021
+- Hou et al., *Bridging Language and Items for Retrieval and Recommendation*, 2024
+
+Built for CSE 158 (Web Mining and Recommender Systems) at UC San Diego.
