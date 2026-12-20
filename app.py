@@ -65,6 +65,10 @@ def toggle(i):
         liked.append(i)
 
 
+def clear_closet():
+    st.session_state.liked = []
+
+
 def search_for(text):
     st.session_state.query = text
 
@@ -127,6 +131,7 @@ elif not liked:
 if liked:
     st.divider()
     st.subheader(f"Your closet ({len(liked)})")
+    st.button("Clear closet", on_click=clear_closet)
     grid(list(liked), items, "closet")
 
     st.divider()
