@@ -1,5 +1,7 @@
 # Visually-Aware Fashion Recommender
 
+**[Try the live demo](https://closet-fashion-recommender.streamlit.app)** (it may take a minute to wake up)
+
 Does knowing what a product *looks like* improve clothing recommendations? This project combines
 collaborative filtering with CLIP image embeddings on Amazon fashion data, and measures where images
 help and where they don't.
@@ -11,7 +13,7 @@ filtering ranks the right item worse than random. Adding more visual weight cost
 
 ## Closet, the demo app
 
-Search by text or photo, add a few things you like, and get recommendations. A slider sets how much
+[Open Closet](https://closet-fashion-recommender.streamlit.app). Search by text or photo, add a few things you like, and get recommendations. A slider sets how much
 looks matter compared with what similar shoppers bought.
 
 ![Closet app](figures/closet.jpg)
