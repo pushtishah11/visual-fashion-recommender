@@ -15,6 +15,8 @@ from closet import FoldIn
 
 st.set_page_config(page_title="Closet", page_icon="👗", layout="wide")
 COLS = 6
+EXAMPLES = ["red floral summer dress", "chunky winter boots", "vintage denim jacket",
+            "gold hoop earrings"]
 # Left out of the opening screen only; still searchable and recommendable.
 SKIP_AT_START = r"(?i)bikini|brief|panty|panties|underwear|bra\b|thong|boxer|lingerie|satan|funny"
 
@@ -63,6 +65,10 @@ def toggle(i):
         liked.append(i)
 
 
+def search_for(text):
+    st.session_state.query = text
+
+
 def grid(indices, items, key):
     """Product cards with an add/remove button."""
     with st.container(key=f"grid-{key}"):
@@ -92,8 +98,14 @@ st.title("Closet")
 st.write("Find a few things you like, add them, and get recommendations.")
 
 left, right = st.columns([2, 1])
-query = left.text_input("Describe something", placeholder="red floral summer dress")
+query = left.text_input("Describe something", placeholder="red floral summer dress",
+                        key="query")
 upload = right.file_uploader("Or use a photo", type=["jpg", "jpeg", "png", "webp"])
+
+if not upload and not query.strip():
+    with st.container(horizontal=True):
+        for text in EXAMPLES:
+            st.button(text, key=f"example-{text}", on_click=search_for, args=(text,))
 
 photo = None
 if upload:
