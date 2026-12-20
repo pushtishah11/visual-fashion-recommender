@@ -18,6 +18,16 @@ COLS = 6
 # Left out of the opening screen only; still searchable and recommendable.
 SKIP_AT_START = r"(?i)bikini|brief|panty|panties|underwear|bra\b|thong|boxer|lingerie|satan|funny"
 
+# Streamlit stacks columns on phones, which would show one product per row.
+PHONE_CSS = """<style>
+@media (max-width: 640px) {
+  [class*="st-key-grid-"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 0.5rem; }
+  [class*="st-key-grid-"] [data-testid="stColumn"] {
+    flex: 0 0 calc(50% - 0.25rem); min-width: 0; width: calc(50% - 0.25rem);
+  }
+}
+</style>"""
+
 
 @st.cache_resource
 def load_recommender():
@@ -55,27 +65,29 @@ def toggle(i):
 
 def grid(indices, items, key):
     """Product cards with an add/remove button."""
-    for start in range(0, len(indices), COLS):
-        for col, i in zip(st.columns(COLS), indices[start:start + COLS]):
-            i = int(i)
-            row = items.iloc[i]
-            title = str(row.title)
-            with col.container(border=True):
-                if isinstance(row.image_url, str):
-                    st.markdown(
-                        f'<img src="{html.escape(row.image_url)}" alt="{html.escape(title)}" '
-                        'loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;'
-                        'background:white;border-radius:8px">', unsafe_allow_html=True)
-                st.caption(title if len(title) <= 45 else title[:44] + "…")
-                on = i in st.session_state.liked
-                st.button("Remove" if on else "Add", key=f"{key}-{i}", on_click=toggle,
-                          args=(i,), width="stretch")
+    with st.container(key=f"grid-{key}"):
+        for start in range(0, len(indices), COLS):
+            for col, i in zip(st.columns(COLS), indices[start:start + COLS]):
+                i = int(i)
+                row = items.iloc[i]
+                title = str(row.title)
+                with col.container(border=True):
+                    if isinstance(row.image_url, str):
+                        st.markdown(
+                            f'<img src="{html.escape(row.image_url)}" alt="{html.escape(title)}" '
+                            'loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;'
+                            'background:white;border-radius:8px">', unsafe_allow_html=True)
+                    st.caption(title if len(title) <= 45 else title[:44] + "…")
+                    on = i in st.session_state.liked
+                    st.button("Remove" if on else "Add", key=f"{key}-{i}", on_click=toggle,
+                              args=(i,), width="stretch")
 
 
 rec, items = load_recommender()
 st.session_state.setdefault("liked", [])
 liked = st.session_state.liked
 
+st.html(PHONE_CSS)
 st.title("Closet")
 st.write("Find a few things you like, add them, and get recommendations.")
 
