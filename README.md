@@ -51,6 +51,20 @@ Each user's most recent item is held out and ranked against every item they have
 
 ![AUC by item history](figures/cold_start.png)
 
+### Do the results hold up?
+
+The table above is one training run. Retraining with five random seeds (mean ± standard deviation)
+gives the same order of models every time, for both NDCG@10 and rarely bought items:
+
+| Model | AUC | Recall@10 | NDCG@10 | AUC, rarely bought items |
+|---|---|---|---|---|
+| BPR matrix factorization | 0.725 ± 0.001 | 0.0284 ± 0.0003 | 0.0207 ± 0.0001 | 0.239 ± 0.003 |
+| VBPR (BPR + CLIP features) | 0.725 ± 0.000 | 0.0247 ± 0.0002 | 0.0173 ± 0.0001 | 0.355 ± 0.002 |
+| Blend, 10% visual | 0.732 ± 0.001 | 0.0274 ± 0.0004 | 0.0186 ± 0.0004 | 0.261 ± 0.003 |
+| Blend, 50% visual | 0.734 ± 0.000 | 0.0132 ± 0.0002 | 0.0069 ± 0.0001 | 0.418 ± 0.002 |
+
+Popularity has no training randomness and scores 0.0193 NDCG@10, so only BPR beats it on that metric.
+
 ### The tradeoff
 
 Increasing the visual weight on the validation set:
@@ -80,6 +94,8 @@ scripts below rebuild it. `app_data/` holds only model vectors, product titles a
 | [`closet.py`](closet.py) | Recommendations for new users from a few liked items |
 | [`train_closet.py`](train_closet.py) | Trains, tunes and evaluates the new-user model, then saves it |
 | [`app.py`](app.py) | The Closet app (Streamlit) |
+| [`run_seeds.py`](run_seeds.py) | Retrains the models with several seeds |
+| [`tests/`](tests) | Tests for the evaluation, models and app, run on every push |
 | [`make_notebook.py`](make_notebook.py) | Generates `workbook.ipynb` without outputs |
 
 ## Run the app
@@ -103,12 +119,13 @@ python download_images.py
 python embed_images.py      # uses the Apple GPU if available, otherwise CPU
 jupyter lab workbook.ipynb   # the analysis
 
+python run_seeds.py          # optional, about 45 minutes on a laptop
 python train_closet.py       # retrains the app's model, a few minutes on a laptop
 ```
 
 ## Limitations
 
-- One random user sample and one training seed, so small metric differences may be noise.
+- One random sample of users. The five seeds cover training randomness, not a different sample.
 - Limited to the 20,000 most-rated items, so truly new items are rare.
 - CLIP features are generic and were not fine-tuned on fashion.
 
